@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-touch-fullscreen" content="yes" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="theme-color" content="#8B4513" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Custodial Command" />
+    <meta name="msapplication-TileColor" content="#8B4513" />
+    <meta name="msapplication-config" content="none" />
+    <meta name="description" content="Custodial Command helps facilities teams manage inspections, issues, and reports." />
+    <link rel="manifest" href="/manifest.json" />
+    
+    <!-- PWA Icons -->
+    <link rel="icon" type="image/svg+xml" href="/icon-192x192.svg" />
+    <link rel="apple-touch-icon" href="/icon-192x192.svg" />
+    
+    <title>Custodial Command</title>
+    
+    <!-- Performance and Scheduler polyfill for React - MUST be before any React code -->
+    <script>
+      // Critical fix: Create a global exports object for React scheduler
+      // This prevents "Cannot set properties of undefined" errors
+      (function() {
+        // Ensure performance object exists
+        if (typeof performance === 'undefined') {
+          window.performance = {
+            now: function() {
+              return Date.now();
+            },
+            timing: {
+              navigationStart: Date.now()
+            }
+          };
+        }
+        
+        // Create a global object to catch scheduler exports
+        // This is a workaround for Vite bundling the scheduler module incorrectly
+        window.__REACT_SCHEDULER_EXPORTS__ = {};
+        
+        console.log('[Polyfill] Performance object and scheduler exports container initialized');
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

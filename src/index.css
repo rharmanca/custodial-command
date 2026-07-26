@@ -1,0 +1,1839 @@
+/* AAA Accessibility Enhancements - Non-destructive improvements */
+@import './styles/accessibility-aaa.css';
+
+/* Local Inter font files - Phase 1 CSP Fix */
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Legacy browser polyfills and vendor prefixes */
+* {
+  -webkit-box-sizing: border-box;
+  -moz-box-sizing: border-box;
+  box-sizing: border-box;
+}
+
+/* Optimize for older mobile browsers */
+body {
+  -webkit-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* Better touch targets for mobile - only when needed */
+.touch-target {
+  -webkit-user-select: auto;
+  -moz-user-select: auto;
+  -ms-user-select: auto;
+  user-select: auto;
+  min-height: 48px;
+  /* v5.1 field-first minimum touch target */
+  min-width: 48px;
+}
+
+/* Default user-select for interactive elements */
+button,
+input,
+select,
+textarea,
+a {
+  -webkit-user-select: auto;
+  -moz-user-select: auto;
+  -ms-user-select: auto;
+  user-select: auto;
+}
+
+/* Legacy flexbox with vendor prefixes */
+.legacy-flex {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -moz-box;
+  display: -ms-flexbox;
+  display: flex;
+}
+
+.legacy-flex-column {
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  -moz-box-orient: vertical;
+  -moz-box-direction: normal;
+  -ms-flex-direction: column;
+  flex-direction: column;
+}
+
+.legacy-flex-center {
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -moz-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+  -moz-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+}
+
+/* Float-based layout for very old browsers */
+.legacy-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+  overflow: hidden;
+  /* Clearfix */
+}
+
+.legacy-container:after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+.legacy-col-half {
+  float: left;
+  width: 48%;
+  margin-right: 4%;
+}
+
+.legacy-col-half:last-child {
+  margin-right: 0;
+}
+
+@layer base {
+  :root {
+    /* Phase 50-02 -- v5.0 Bold Cobalt palette */
+    --background: 40 30% 95%;
+    /* Slightly deeper warm cream - grounded and warm */
+    --foreground: 25 20% 18%;
+    /* Deeper warm dark brown - strong readable contrast */
+    --card: 42 30% 97%;
+    /* Light cream cards */
+    --card-foreground: 25 20% 18%;
+    /* Warm dark brown for card text */
+    --popover: 42 30% 97%;
+    /* Light cream popovers */
+    --popover-foreground: 25 20% 18%;
+    /* Warm dark brown for popover text */
+    --primary: 220 80% 30%;
+    /* Cobalt blue - bold, dramatic shift from v4.0 burgundy */
+    --primary-foreground: 42 48% 96%;
+    /* Light cream text on cobalt */
+    --secondary: 25 22% 65%;
+    /* Warm medium - WCAG AA fix: lightened from dark charcoal */
+    --secondary-foreground: 25 22% 14%;
+    /* Dark text on light secondary */
+    --muted: 42 28% 86%;
+    /* Soft muted cream */
+    --muted-foreground: 25 20% 30%;
+    /* Deeper warm gray - stronger contrast */
+    --accent: 24 90% 34%;
+    /* Bold orange - high saturation for strong section identity */
+    --accent-foreground: 42 48% 96%;
+    /* Light cream text on orange */
+    --destructive: 5 80% 42%;
+    /* Bold red - clear destructive signal */
+    --destructive-foreground: 42 48% 96%;
+    /* Light cream on destructive */
+    --border: 25 15% 45%;
+    /* Defined warm border - WCAG AA fix: 3:1 UI component contrast */
+    --input: 42 35% 90%;
+    /* Soft cream inputs */
+    --ring: 220 80% 30%;
+    /* Cobalt focus ring - matches primary */
+
+    /* v5.1 field-first surface system */
+    --app-surface: 42 34% 98%;
+    --app-surface-raised: 42 38% 99%;
+    --app-surface-sunken: 40 24% 91%;
+    --field-focus: 220 80% 30%;
+    --field-shadow: 25 18% 18%;
+
+    /* Enhanced semantic colors for status */
+    --success: 140 60% 28%;
+    /* Deep bold green - stronger saturation for clarity */
+    --success-foreground: 42 48% 96%;
+    /* Light text on green */
+    --warning: 35 85% 48%;
+    /* Bold amber - high saturation warning */
+    --warning-foreground: 25 20% 18%;
+    /* Dark text on warning */
+    --info: 210 38% 40%;
+    /* Muted slate blue - info */
+    --info-foreground: 42 48% 96%;
+    /* Light text on blue */
+
+    --chart-1: 220 80% 30%;
+    /* Cobalt blue for charts */
+    --chart-2: 140 60% 28%;
+    /* Deep green for charts */
+    --chart-3: 24 90% 34%;
+    /* Bold orange for charts */
+    --chart-4: 210 38% 40%;
+    /* Slate blue for charts */
+    --chart-5: 42 45% 62%;
+    /* Medium cream for charts */
+    --radius: 0.75rem;
+
+    /* Safe area insets with fallbacks for older browsers */
+    --safe-area-inset-top: 0px;
+    --safe-area-inset-right: 0px;
+    --safe-area-inset-bottom: 0px;
+    --safe-area-inset-left: 0px;
+  }
+
+  /* Phase 50-02 -- v5.0 Bold Cobalt palette — Section-scoped tokens for dashboard Capture / Review / Analyze */
+  :root {
+    --capture-bg: 24 75% 70%;
+    --capture-accent: 24 90% 30%;
+    --review-bg: 200 50% 70%;
+    --review-accent: 200 85% 25%;
+    --analyze-bg: 155 40% 70%;
+    --analyze-accent: 155 70% 22%;
+  }
+
+  .dark {
+    /* Phase 40-02 -- Bolder Dark Retro - Comfortable Night Reading */
+    --background: 25 15% 14%;
+    /* Warm dark brown - easier than pure black */
+    --foreground: 42 42% 88%;
+    /* Soft warm cream text */
+    --card: 25 18% 18%;
+    /* Slightly lighter warm dark cards */
+    --card-foreground: 42 42% 88%;
+    /* Soft cream card text */
+    --popover: 25 18% 18%;
+    /* Warm dark popovers */
+    --popover-foreground: 42 42% 88%;
+    /* Soft cream popover text */
+    --primary: 355 72% 52%;
+    /* Lighter bolder burgundy for dark mode */
+    --primary-foreground: 42 48% 96%;
+    /* Light cream text on burgundy */
+    --secondary: 42 30% 60%;
+    /* Warm medium cream secondary */
+    --secondary-foreground: 25 15% 14%;
+    /* Dark text on cream */
+    --muted: 25 12% 28%;
+    /* Warm muted dark */
+    --muted-foreground: 42 25% 68%;
+    /* Medium cream muted text */
+    --accent: 22 70% 58%;
+    /* Brighter burnt orange for dark mode */
+    --accent-foreground: 25 15% 14%;
+    /* Dark text on accent */
+    --destructive: 8 75% 55%;
+    /* Brighter red for visibility in dark */
+    --destructive-foreground: 42 48% 96%;
+    /* Light cream on destructive */
+    --border: 25 12% 32%;
+    /* Subtle warm border */
+    --input: 25 15% 20%;
+    /* Warm dark input */
+    --ring: 355 72% 52%;
+    /* Burgundy focus ring - matches primary */
+
+    /* v5.1 field-first surface system -- dark mode kept structural only */
+    --app-surface: 25 18% 18%;
+    --app-surface-raised: 25 18% 22%;
+    --app-surface-sunken: 25 15% 13%;
+    --field-focus: 355 72% 52%;
+    --field-shadow: 0 0% 0%;
+
+    /* Enhanced semantic colors for dark mode */
+    --success: 140 48% 48%;
+    /* Brighter vintage green for dark */
+    --success-foreground: 42 48% 96%;
+    /* Light text on green */
+    --warning: 38 80% 58%;
+    /* Brighter amber for dark mode */
+    --warning-foreground: 25 18% 22%;
+    /* Dark text on warning */
+    --info: 210 45% 55%;
+    /* Brighter slate blue for dark */
+    --info-foreground: 42 48% 96%;
+    /* Light text on blue */
+
+    --chart-1: 355 72% 52%;
+    /* Burgundy for charts */
+    --chart-2: 140 48% 48%;
+    /* Vintage green for charts */
+    --chart-3: 22 70% 58%;
+    /* Burnt orange for charts */
+    --chart-4: 210 45% 55%;
+    /* Slate blue for charts */
+    --chart-5: 42 30% 60%;
+    /* Medium cream for charts */
+
+    /* Phase 40-02 -- Section tokens (structural placeholders -- dark mode out of scope for v4.0) */
+    --capture-bg: 38 25% 22%;
+    --capture-accent: 38 65% 55%;
+    --review-bg: 210 18% 18%;
+    --review-accent: 210 50% 60%;
+    --analyze-bg: 160 18% 18%;
+    --analyze-accent: 160 48% 52%;
+  }
+}
+
+/* Firefox mobile and legacy browser optimizations - less aggressive */
+input,
+select,
+textarea,
+button {
+  /* Prevent zoom on focus in mobile browsers - only when needed */
+  -moz-appearance: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Apply form styling only to forms that need it */
+.legacy-form input,
+.legacy-form select,
+.legacy-form textarea,
+.legacy-form button {
+  font-size: 16px !important;
+  min-height: 48px;
+  padding: 12px 16px;
+
+  /* Disable text selection on form controls */
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* Enable text selection for input fields */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="tel"],
+textarea {
+  -webkit-user-select: auto;
+  -moz-user-select: auto;
+  -ms-user-select: auto;
+  user-select: auto;
+}
+
+/* Performance optimizations for older devices - applied selectively to avoid layout issues */
+.hardware-accelerated {
+  /* Hardware acceleration for animations - only when needed */
+  -webkit-transform: translateZ(0);
+  -moz-transform: translateZ(0);
+  -ms-transform: translateZ(0);
+  transform: translateZ(0);
+
+  /* Reduce layout thrashing */
+  -webkit-backface-visibility: hidden;
+  -moz-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* Legacy flexbox support */
+.flex-legacy {
+  display: -webkit-box !important;
+  display: -webkit-flex !important;
+  display: -moz-box !important;
+  display: -ms-flexbox !important;
+  display: flex !important;
+}
+
+.flex-column-legacy {
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+  -moz-box-orient: vertical;
+  -moz-box-direction: normal;
+  -ms-flex-direction: column;
+  flex-direction: column;
+}
+
+/* Scrollable areas optimization */
+.scrollable-legacy {
+  -webkit-overflow-scrolling: touch;
+  -moz-overflow-scrolling: touch;
+  overflow-scrolling: touch;
+  overflow-y: auto;
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+
+  html {
+    /* Legacy browser and Firefox mobile optimizations */
+    -moz-text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+    -ms-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+
+    /* Prevent zoom on mobile when focusing inputs */
+    font-size: 17px;
+    /* ENHANCED base font size for better mobile readability (was 16px) */
+
+    /* Improve scroll performance */
+    -webkit-overflow-scrolling: touch;
+    -moz-overflow-scrolling: touch;
+    overflow-scrolling: touch;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    /* Prevent horizontal scroll on mobile */
+    overflow-x: hidden;
+    /* Add safe area padding for devices with notches */
+    padding-top: var(--safe-area-inset-top);
+    padding-bottom: var(--safe-area-inset-bottom);
+    padding-left: var(--safe-area-inset-left);
+    padding-right: var(--safe-area-inset-right);
+
+    /* Firefox mobile optimizations */
+    -moz-text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+    -ms-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+
+    /* Touch optimizations */
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+    -webkit-touch-callout: none;
+
+    /* Memory optimization for low-end devices */
+    will-change: auto;
+
+    /* Browser cursor and display fixes */
+    cursor: default;
+
+    /* Fix cursor disappearing issues */
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+
+    /* Re-enable text selection for input fields */
+    input,
+    textarea {
+      -webkit-user-select: auto;
+      -moz-user-select: auto;
+      -ms-user-select: auto;
+      user-select: auto;
+    }
+
+    /* Prevent cursor from disappearing during animations */
+    -webkit-backface-visibility: hidden;
+    -moz-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+}
+
+@media (max-width: 767px) {
+  html {
+    scroll-padding-bottom: calc(5rem + var(--safe-area-inset-bottom));
+  }
+
+  #main-content :is(
+    a[href],
+    button,
+    input,
+    select,
+    textarea,
+    [tabindex]:not([tabindex="-1"])
+  ) {
+    scroll-margin-bottom: calc(5rem + var(--safe-area-inset-bottom));
+  }
+}
+
+/* Modern font classes */
+.font-inter-light {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 300;
+}
+
+.font-inter-regular {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 400;
+}
+
+.font-inter-medium {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 500;
+}
+
+.font-inter-semibold {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 600;
+}
+
+.font-inter-bold {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 700;
+}
+
+/* Browser Cursor and Display Fixes */
+/* Fix cursor disappearing issues in various browsers */
+* {
+  /* Ensure cursor is always visible */
+  cursor: default;
+}
+
+/* Fix cursor issues on interactive elements */
+button,
+input,
+select,
+textarea,
+a,
+[role="button"],
+[tabindex] {
+  cursor: pointer;
+}
+
+/* Fix cursor disappearing while typing */
+input:focus,
+textarea:focus {
+  cursor: text;
+}
+
+/* Prevent cursor from disappearing on hover */
+button:hover,
+a:hover,
+[role="button"]:hover {
+  cursor: pointer;
+}
+
+/* Fix cursor issues in Firefox */
+@-moz-document url-prefix() {
+  * {
+    cursor: default !important;
+  }
+
+  button,
+  input,
+  select,
+  textarea,
+  a,
+  [role="button"] {
+    cursor: pointer !important;
+  }
+
+  input:focus,
+  textarea:focus {
+    cursor: text !important;
+  }
+}
+
+/* Fix cursor issues in Safari */
+@supports (-webkit-appearance: none) {
+  * {
+    cursor: default;
+  }
+
+  button,
+  input,
+  select,
+  textarea,
+  a,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  input:focus,
+  textarea:focus {
+    cursor: text;
+  }
+}
+
+/* Fix cursor issues in Chrome/Edge */
+@supports (display: grid) {
+  * {
+    cursor: default;
+  }
+
+  button,
+  input,
+  select,
+  textarea,
+  a,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  input:focus,
+  textarea:focus {
+    cursor: text;
+  }
+}
+
+/* Responsive grid for main page buttons */
+.responsive-grid {
+  display: grid !important;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  /* Increased gap for better breathing room */
+  align-items: center;
+  justify-items: center;
+  width: 100%;
+  max-width: 600px;
+  /* Increased max-width */
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+@media (min-width: 640px) {
+  .responsive-grid {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+}
+
+/* Modern buttons - mobile-first responsive - PHASE 1 ENHANCED */
+@layer components {
+  .modern-button {
+    /* Typography */
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 600;
+    font-size: 0.875rem;
+    letter-spacing: 0.01em;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+
+    /* Layout */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 1.25rem;
+    min-height: 48px;
+    width: 100%;
+    max-width: 100%;
+
+    /* Styling */
+    border-radius: var(--radius);
+    border: 1px solid hsl(var(--border));
+    /* Thinner, subtler border */
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    text-decoration: none;
+    cursor: pointer;
+
+    /* PHASE 1: Enhanced 4-Layer Shadow System - Refined for softness */
+    box-shadow:
+      0 4px 12px -2px rgb(0 0 0 / 0.12),
+      0 2px 6px -1px rgb(0 0 0 / 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    /* Subtler highlight */
+
+    /* PHASE 1: Enhanced Transitions (200ms ease-out) */
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Touch Optimization */
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* When used in responsive-grid, maintain consistent width */
+.responsive-grid .modern-button {
+  width: 100%;
+  max-width: 400px;
+  min-width: 280px;
+  /* Ensure consistent alignment */
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (min-width: 480px) {
+  .modern-button {
+    width: auto;
+    min-width: 120px;
+    flex: 1;
+    max-width: 300px;
+    padding: 0.875rem 1.5rem;
+  }
+}
+
+@media (min-width: 640px) {
+  .modern-button {
+    font-size: 0.9rem;
+    padding: 0.875rem 2rem;
+    flex: 0 1 auto;
+  }
+}
+
+@layer components {
+
+  /* PHASE 1: Hover state with enhanced depth */
+  @media (hover: hover) and (pointer: fine) {
+    .modern-button:hover {
+      background: hsl(var(--primary) / 0.95);
+      border-color: hsl(var(--primary) / 0.5);
+
+      /* Enhanced Hover Shadow - deeper and more prominent but softer */
+      box-shadow:
+        0 12px 20px -4px rgb(0 0 0 / 0.15),
+        0 6px 10px -3px rgb(0 0 0 / 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+
+      /* Subtle lift effect */
+      transform: translateY(-2px);
+    }
+  }
+
+  /* PHASE 1: Active state with immediate feedback */
+  .modern-button:active {
+    /* Press down effect */
+    transform: translateY(0);
+    box-shadow:
+      0 2px 4px -1px rgb(0 0 0 / 0.1),
+      inset 0 2px 4px rgba(0, 0, 0, 0.1);
+
+    /* Faster transition for immediate tactile feedback */
+    transition-duration: 0.05s;
+
+    /* Slightly dimmer on press */
+    background: hsl(var(--primary));
+  }
+
+  /* PHASE 1: Focus state for accessibility */
+  .modern-button:focus-visible {
+    outline: none;
+    /* 4px focus ring with sufficient contrast */
+    box-shadow:
+      /* Original shadows */
+      0 4px 6px -1px rgb(0 0 0 / 0.1),
+      0 2px 4px -2px rgb(0 0 0 / 0.1),
+      inset 0 2px 0 rgba(255, 255, 255, 0.15),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.1),
+      /* Focus ring */
+      0 0 0 4px hsl(var(--primary) / 0.3);
+  }
+}
+
+.retro-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(45deg, rgba(255, 255, 255, 0.2), transparent);
+  transition: opacity 0.3s ease;
+  opacity: 0;
+}
+
+.retro-button:hover::before {
+  opacity: 1;
+}
+
+.retro-button:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 3px 0 rgba(0, 0, 0, 0.2),
+    0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+@media (min-width: 640px) {
+  .retro-button:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 5px 0 rgba(0, 0, 0, 0.2),
+      0 10px 16px rgba(0, 0, 0, 0.15);
+  }
+}
+
+@media (min-width: 1024px) {
+  .retro-button:hover {
+    box-shadow:
+      0 6px 0 rgba(0, 0, 0, 0.2),
+      0 12px 20px rgba(0, 0, 0, 0.15);
+  }
+}
+
+.retro-button:active {
+  transform: translateY(1px);
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.2),
+    0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+@media (min-width: 640px) {
+  .retro-button:active {
+    transform: translateY(2px);
+    box-shadow:
+      0 2px 0 rgba(0, 0, 0, 0.2),
+      0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+}
+
+.retro-button.active {
+  transform: translateY(1px);
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.2),
+    0 2px 4px rgba(0, 0, 0, 0.1);
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  border-color: #065f46;
+}
+
+@media (min-width: 640px) {
+  .retro-button.active {
+    transform: translateY(2px);
+    box-shadow:
+      0 2px 0 rgba(0, 0, 0, 0.2),
+      0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+}
+
+/* Back button */
+.back-button {
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+  border-color: #991b1b;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 640px) {
+  .back-button {
+    margin-bottom: 1.5rem;
+  }
+}
+
+.back-button:hover {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+}
+
+/* Modern star rating buttons - ENHANCED for mobile */
+/* PHASE 4: Star Rating Animation */
+@layer utilities {
+
+  /* Star pulse animation */
+  @keyframes star-pulse {
+
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    50% {
+      transform: scale(1.1);
+      opacity: 0.9;
+    }
+  }
+
+  /* Star fill animation */
+  @keyframes star-fill {
+    0% {
+      transform: scale(0.8);
+      opacity: 0.5;
+    }
+
+    50% {
+      transform: scale(1.2);
+      opacity: 1;
+    }
+
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+}
+
+@layer components {
+  .star-button {
+    /* Base styling */
+    background: transparent;
+    border: 2px solid transparent;
+    border-radius: 0.5rem;
+    min-height: 48px;
+    min-width: 48px;
+    padding: 0.75rem;
+    cursor: pointer;
+    touch-action: manipulation;
+
+    /* Color */
+    color: hsl(45 100% 50%);
+    font-size: 1.75rem;
+
+    /* Smooth transition */
+    transition: all 0.2s ease-out;
+
+    /* Subtle shadow */
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+  }
+
+  @media (min-width: 640px) {
+    .star-button {
+      padding: 0.375rem;
+    }
+  }
+
+  /* Hover effect (desktop only) */
+  @media (hover: hover) and (pointer: fine) {
+    .star-button:hover {
+      transform: scale(1.1);
+      background: hsl(45 100% 50% / 0.15);
+      border-color: hsl(45 100% 50% / 0.3);
+      box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
+
+      /* Pulse animation */
+      animation: star-pulse 0.8s ease-in-out infinite;
+    }
+  }
+
+  /* Active/Click effect */
+  .star-button:active {
+    transform: scale(0.95);
+    transition-duration: 0.1s;
+  }
+
+  /* Filled state */
+  .star-button.filled {
+    color: hsl(45 100% 50%);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.1);
+
+    /* Play fill animation when clicked */
+    animation: star-fill 0.4s ease-out;
+  }
+
+  /* Empty state */
+  .star-button.empty {
+    color: hsl(var(--muted-foreground));
+  }
+
+  /* Focus state */
+  .star-button:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px hsl(45 100% 50% / 0.3);
+  }
+}
+
+/* PHASE 3: Enhanced Form Input Polish */
+@layer components {
+
+  .responsive-form input,
+  .responsive-form textarea,
+  .responsive-form select {
+    /* Typography */
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 500;
+    font-size: 17px;
+    color: hsl(var(--foreground));
+
+    /* Layout */
+    width: 100%;
+    min-height: 48px;
+    padding: 1rem 0.75rem;
+
+    /* Styling */
+    border-radius: 8px;
+    border: 3px solid hsl(var(--border));
+    background-color: hsl(var(--card));
+
+    /* Depth Effect - Inner Shadow */
+    box-shadow:
+      inset 0 2px 4px 0 rgb(0 0 0 / 0.05),
+      inset 0 0 0 1px rgb(0 0 0 / 0.03);
+
+    /* Smooth Transition */
+    transition: all 0.2s ease-in-out;
+  }
+
+  @media (min-width: 640px) {
+
+    .responsive-form input,
+    .responsive-form textarea,
+    .responsive-form select {
+      padding: 0.75rem;
+      font-size: 1rem;
+    }
+  }
+
+  .responsive-form input:focus,
+  .responsive-form textarea:focus,
+  .responsive-form select:focus {
+    outline: none;
+
+    /* Primary Border */
+    border-color: hsl(var(--primary));
+
+    /* Enhanced Background */
+    background-color: hsl(var(--background));
+
+    /* Glow Effect with Ring */
+    box-shadow:
+      /* Inner depth */
+      inset 0 2px 4px 0 rgb(0 0 0 / 0.05),
+      /* Outer glow (ring) */
+      0 0 0 4px hsl(var(--primary) / 0.2),
+      /* Subtle elevation */
+      0 4px 6px -1px rgb(0 0 0 / 0.1);
+  }
+
+  /* Error State */
+  .responsive-form input:invalid:not(:focus),
+  .responsive-form textarea:invalid:not(:focus),
+  .responsive-form select:invalid:not(:focus) {
+    border-color: hsl(var(--destructive));
+    background-color: hsl(var(--destructive) / 0.05);
+  }
+
+  /* Success State */
+  .responsive-form input:valid:not(:placeholder-shown),
+  .responsive-form textarea:valid:not(:placeholder-shown),
+  .responsive-form select:valid:not(:placeholder-shown) {
+    border-color: hsl(142 76% 36% / 0.6);
+  }
+
+  /* Disabled State */
+  .responsive-form input:disabled,
+  .responsive-form textarea:disabled,
+  .responsive-form select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background-color: hsl(var(--muted));
+  }
+}
+
+/* Cards - ENHANCED for better visual separation */
+/* Cards - PHASE 2: Enhanced with hover effects */
+@layer components {
+  .card {
+    /* Base Styling */
+    background: hsl(var(--card));
+    border-radius: var(--radius);
+    border: 2px solid hsl(var(--border));
+    overflow: hidden;
+    margin-bottom: 1rem;
+
+    /* Enhanced Shadow System */
+    box-shadow:
+      0 4px 6px -1px rgb(0 0 0 / 0.1),
+      0 2px 4px -2px rgb(0 0 0 / 0.05);
+
+    /* Smooth Transitions */
+    transition: all 0.3s ease-out;
+
+    /* Relative positioning for pseudo-elements */
+    position: relative;
+  }
+
+  /* Interactive hover effect (desktop only) */
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover {
+      /* Elevation increase */
+      box-shadow:
+        0 20px 25px -5px rgb(0 0 0 / 0.15),
+        0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+      /* Subtle lift */
+      transform: translateY(-4px);
+
+      /* Border highlight */
+      border-color: hsl(var(--border) / 0.7);
+    }
+  }
+
+  /* Optional: Decorative corner accent */
+  .card-with-accent::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3rem;
+    height: 3rem;
+    background: linear-gradient(135deg,
+        hsl(var(--primary) / 0.08) 0%,
+        transparent 100%);
+    border-radius: 0 0 0.75rem 0;
+    pointer-events: none;
+  }
+
+  /* Responsive adjustments */
+  @media (min-width: 640px) {
+    .card {
+      margin-bottom: 1.5rem;
+      border-radius: calc(var(--radius) + 0.25rem);
+    }
+  }
+}
+
+/* Responsive image scaling */
+.responsive-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  margin: 0 auto;
+  display: block;
+}
+
+@media (min-width: 768px) {
+  .responsive-image {
+    border-radius: 0.75rem;
+  }
+}
+
+/* Responsive grid layouts - removed conflicting grid definition */
+/* The responsive-grid class is already defined above as flexbox */
+
+/* Mobile improvements */
+@media (max-width: 767px) {
+
+  /* Force mobile stacking when needed */
+  .force-mobile-stack {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1rem !important;
+  }
+
+  /* Enhanced mobile image handling */
+  img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+  }
+
+  /* Mobile container safety */
+  .mobile-safe-container {
+    max-width: 100%;
+    margin-left: 1rem;
+    margin-right: 1rem;
+  }
+
+  /* Ensure text is readable on mobile */
+  body {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  /* Stack navigation buttons vertically on small screens */
+  .nav-container .button-container {
+    flex-direction: column !important;
+  }
+}
+
+/* Toast Notification Positioning - Top-Right Corner */
+[data-radix-toast-viewport] {
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  z-index: 100 !important;
+  width: 100% !important;
+  max-width: 420px !important;
+  padding: 1rem !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  justify-content: flex-start !important;
+  pointer-events: none !important;
+}
+
+/* Ensure toast content is visible */
+[data-radix-toast-viewport]>* {
+  pointer-events: auto !important;
+}
+
+/* Force positioning regardless of any other classes */
+[data-radix-toast-viewport][class*="top-"],
+[data-radix-toast-viewport][class*="bottom-"],
+[data-radix-toast-viewport][class*="left-"],
+[data-radix-toast-viewport][class*="right-"],
+[data-radix-toast-viewport].fixed,
+[data-radix-toast-viewport][class*="fixed"] {
+  top: 0 !important;
+  right: 0 !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+}
+
+/* Enhanced toast styling for better visibility */
+[data-radix-toast] {
+  background: white !important;
+  border: 2px solid #e5e7eb !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.05) !important;
+  border-radius: 0.75rem !important;
+  padding: 1.25rem !important;
+  margin-bottom: 0.5rem !important;
+  min-height: 60px !important;
+  min-width: 280px !important;
+  max-width: 400px !important;
+  font-weight: 500 !important;
+  position: relative !important;
+  font-size: 0.9rem !important;
+  pointer-events: auto !important;
+  width: 100% !important;
+}
+
+/* Enhanced focus states for accessibility */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px hsl(var(--primary) / 0.2);
+}
+
+/* Ensure focus states are visible on all interactive elements */
+button:focus,
+input:focus,
+select:focus,
+textarea:focus,
+[role="button"]:focus,
+[tabindex]:focus {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+}
+
+/* ENHANCED Data Tables & Lists for better mobile readability */
+.table-enhanced {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  border: 2px solid hsl(var(--border));
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+.table-enhanced th {
+  background: hsl(var(--primary) / 0.1);
+  color: hsl(var(--foreground));
+  font-weight: 700;
+  padding: 1rem;
+  text-align: left;
+  border-bottom: 2px solid hsl(var(--border));
+  font-size: 0.9rem;
+}
+
+.table-enhanced td {
+  padding: 1rem;
+  border-bottom: 1px solid hsl(var(--border) / 0.5);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.table-enhanced tbody tr:nth-child(even) {
+  background: hsl(var(--muted) / 0.3);
+}
+
+.table-enhanced tbody tr:hover {
+  background: hsl(var(--accent) / 0.1);
+  transition: background-color 0.2s ease;
+}
+
+/* ENHANCED List items for better visual separation */
+.list-enhanced {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.list-enhanced li {
+  padding: 1rem;
+  margin-bottom: 0.5rem;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+}
+
+.list-enhanced li:hover {
+  background: hsl(var(--accent) / 0.05);
+  border-color: hsl(var(--accent) / 0.3);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+}
+
+/* ENHANCED Badge styling for better visibility */
+.badge-enhanced {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  border: 2px solid transparent;
+  background: hsl(var(--primary) / 0.1);
+  color: hsl(var(--primary));
+  border-color: hsl(var(--primary) / 0.2);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badge-enhanced.badge-critical {
+  background: hsl(var(--destructive) / 0.1);
+  color: hsl(var(--destructive));
+  border-color: hsl(var(--destructive) / 0.2);
+}
+
+.badge-enhanced.badge-warning {
+  background: hsl(45 100% 50% / 0.1);
+  color: hsl(45 100% 40%);
+  border-color: hsl(45 100% 50% / 0.2);
+}
+
+.badge-enhanced.badge-success {
+  background: hsl(142 76% 36% / 0.1);
+  color: hsl(142 76% 36%);
+  border-color: hsl(142 76% 36% / 0.2);
+}
+
+/* Success toast styling */
+[data-radix-toast][data-state="open"]:not([class*="destructive"]) {
+  background-color: #f0fdf4 !important;
+  border-color: #22c55e !important;
+  color: #166534 !important;
+}
+
+/* Error/destructive toast styling */
+[data-radix-toast].destructive,
+[data-radix-toast][class*="destructive"] {
+  background-color: #fef2f2 !important;
+  border-color: #ef4444 !important;
+  color: #991b1b !important;
+}
+
+
+/* ========================================
+   PHASE 6: MODERN ACCESSIBILITY & PERFORMANCE
+   WCAG 2.2 Compliance + 60fps Optimizations
+   ======================================== */
+
+/* WCAG 2.2 Enhanced Focus Management */
+@layer accessibility {
+
+  /* High-contrast focus indicators for keyboard navigation */
+  :focus-visible {
+    @apply outline-none;
+    @apply ring-4;
+    --tw-ring-color: hsl(var(--primary) / 0.5);
+    --tw-ring-offset-width: 2px;
+    --tw-ring-offset-color: hsl(var(--background));
+  }
+
+  /* Enhanced focus for interactive elements */
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  a:focus-visible {
+    @apply ring-4;
+    --tw-ring-color: hsl(var(--primary) / 0.4);
+    @apply outline-none;
+  }
+
+  /* Skip links for keyboard navigation */
+  .skip-link {
+    @apply absolute;
+    @apply -top-full;
+    @apply left-0;
+    @apply bg-primary;
+    @apply text-primary-foreground;
+    @apply px-4 py-2;
+    @apply z-50;
+    @apply rounded-b-lg;
+    @apply font-semibold;
+    @apply transition-transform;
+  }
+
+  .skip-link:focus {
+    @apply top-0;
+  }
+
+  /* Enhanced ARIA support */
+  [role="button"]:not(button) {
+    @apply cursor-pointer;
+    @apply focus:ring-4;
+    --tw-ring-color: hsl(var(--primary) / 0.3);
+  }
+
+  /* Screen reader only content */
+  .sr-only {
+    @apply absolute;
+    @apply w-px;
+    @apply h-px;
+    @apply p-0;
+    @apply -m-px;
+    @apply overflow-hidden;
+    @apply whitespace-nowrap;
+    @apply border-0;
+  }
+
+  /* Reduced motion support */
+  @media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* 60fps Performance Optimizations */
+@layer performance {
+
+  /* Hardware acceleration for smooth animations */
+  .gpu-accelerated {
+    transform: translateZ(0);
+    will-change: transform, opacity;
+  }
+
+  /* Optimized button animations */
+  .modern-button {
+    /* Use transform instead of layout properties */
+    @apply transition-transform duration-200 ease-out;
+    backface-visibility: hidden;
+    perspective: 1000px;
+  }
+
+  .modern-button:hover {
+    transform: translateY(-2px) translateZ(0);
+  }
+
+  .modern-button:active {
+    transform: translateY(1px) translateZ(0);
+    transition-duration: 0.1s;
+  }
+
+  /* Performance-optimized star animations */
+  .star-button {
+    @apply transition-transform duration-200 ease-out;
+    backface-visibility: hidden;
+  }
+
+  .star-button:hover {
+    transform: scale(1.1) translateZ(0);
+  }
+
+  .star-button:active {
+    transform: scale(0.95) translateZ(0);
+    transition-duration: 0.1s;
+  }
+
+  /* CSS Containment for performance */
+  .performance-contained {
+    contain: layout style paint;
+  }
+
+  /* Content visibility for off-screen elements */
+  .content-visibility-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: 0 500px;
+  }
+}
+
+/* Modern Container Queries */
+@layer container-queries {
+  .card-container {
+    container-type: inline-size;
+  }
+
+  @container (min-width: 300px) {
+    .responsive-card {
+      @apply p-6;
+    }
+  }
+
+  @container (min-width: 500px) {
+    .responsive-card {
+      @apply p-8;
+    }
+  }
+}
+
+/* Enhanced Touch Targets */
+@layer touch-optimization {
+
+  /* Ensure minimum touch targets (44x44px) */
+  .touch-target {
+    @apply min-h-[44px] min-w-[44px];
+    @apply touch-manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Prevent zoom on input focus (iOS) */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="url"],
+  textarea {
+    font-size: 16px;
+  }
+
+  /* Enhanced touch feedback */
+  .touch-feedback:active {
+    @apply bg-opacity-80;
+    transform: scale(0.98) translateZ(0);
+  }
+}
+
+/* WCAG 2.2 Color & Contrast Enhancements */
+@layer contrast {
+
+  /* High contrast mode support */
+  @media (prefers-contrast: high) {
+    .modern-button {
+      border-width: 3px;
+      @apply font-bold;
+    }
+
+    .card {
+      border-width: 2px;
+    }
+  }
+
+  /* Forced colors mode support */
+  @media (forced-colors: active) {
+
+    .modern-button,
+    .card,
+    input,
+    select,
+    textarea {
+      forced-color-adjust: none;
+      border-color: ButtonText;
+      background-color: ButtonFace;
+      color: ButtonText;
+    }
+  }
+
+  /* Enhanced text shadows for better readability */
+  .text-enhanced {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  }
+
+  /* Better link indicators */
+  a:not([class]) {
+    @apply underline decoration-2 underline-offset-2;
+    text-decoration-color: hsl(var(--primary) / 0.6);
+  }
+
+  /* WCAG AA compliant color improvements */
+  .wcag-compliant {
+    /* Ensure text meets 4.5:1 contrast ratio */
+    color: hsl(var(--foreground));
+    background-color: hsl(var(--background));
+  }
+
+  .wcag-compliant-text {
+    /* Enhanced text contrast for better readability */
+    color: hsl(var(--foreground));
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
+  }
+
+  .wcag-compliant-button {
+    /* Ensure button text meets contrast requirements */
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    border: 2px solid hsl(var(--primary));
+
+    /* Enhanced focus states */
+    &:focus-visible {
+      outline: 3px solid hsl(var(--primary) / 0.5);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px hsl(var(--primary) / 0.2);
+    }
+  }
+
+  .wcag-compliant-error {
+    /* Error text with sufficient contrast */
+    color: hsl(0 84% 40%);
+    /* Darker red for better contrast */
+    background-color: hsl(0 84% 97%);
+    /* Light red background */
+    border: 2px solid hsl(0 84% 70%);
+  }
+
+  .wcag-compliant-success {
+    /* Success text with sufficient contrast */
+    color: hsl(142 76% 25%);
+    /* Darker green for better contrast */
+    background-color: hsl(142 76% 97%);
+    /* Light green background */
+    border: 2px solid hsl(142 76% 60%);
+  }
+
+  .wcag-compliant-warning {
+    /* Warning text with sufficient contrast */
+    color: hsl(38 92% 35%);
+    /* Darker amber for better contrast */
+    background-color: hsl(38 92% 97%);
+    /* Light amber background */
+    border: 2px solid hsl(38 92% 70%);
+  }
+
+  /* Enhanced interactive elements */
+  .wcag-focus-indicator {
+    &:focus-visible {
+      outline: 3px solid hsl(var(--primary));
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px hsl(var(--background)), 0 0 0 6px hsl(var(--primary));
+    }
+  }
+
+  /* Skip links enhanced visibility */
+  .wcag-skip-link {
+    position: absolute;
+    top: -40px;
+    left: 6px;
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    padding: 8px;
+    text-decoration: none;
+    border-radius: 4px;
+    border: 2px solid hsl(var(--primary-foreground));
+    font-weight: 600;
+    z-index: 1000;
+    transition: top 0.3s;
+
+    &:focus {
+      top: 6px;
+    }
+  }
+}
+
+/* Cognitive Accessibility Enhancements */
+@layer cognitive {
+
+  /* Clear error messages */
+  .error-message {
+    background-color: hsl(var(--destructive) / 0.1);
+    border: 1px solid hsl(var(--destructive) / 0.2);
+    color: hsl(var(--destructive));
+    @apply p-3 rounded-lg;
+    @apply font-medium;
+  }
+
+  /* Success messages */
+  .success-message {
+    background-color: hsl(var(--success) / 0.1);
+    border: 1px solid hsl(var(--success) / 0.2);
+    color: hsl(var(--success));
+    @apply p-3 rounded-lg;
+    @apply font-medium;
+  }
+
+  /* Progress indicators */
+  .progress-indicator {
+    @apply w-full bg-muted rounded-full h-2;
+    @apply overflow-hidden;
+  }
+
+  .progress-bar {
+    @apply h-full bg-primary rounded-full;
+    @apply transition-all duration-300 ease-out;
+  }
+
+  /* Loading states */
+  .loading-state {
+    @apply animate-pulse;
+    @apply bg-muted;
+    @apply rounded;
+  }
+
+  /* Clear status indicators */
+  .status-indicator {
+    @apply inline-flex items-center gap-2;
+    @apply px-2 py-1 rounded-full text-xs font-medium;
+  }
+
+  .status-indicator.online {
+    background-color: hsl(var(--success) / 0.2);
+    color: hsl(var(--success));
+  }
+
+  .status-indicator.offline {
+    @apply bg-muted text-muted-foreground;
+  }
+
+  .status-indicator.busy {
+    background-color: hsl(45 100% 50% / 0.2);
+    color: hsl(45 100% 40%);
+  }
+}
+
+/* Modern Animation Keyframes */
+@layer animations {
+
+  /* Smooth entrance animations */
+  @keyframes slideInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px) translateZ(0);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0) translateZ(0);
+    }
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes scaleIn {
+    from {
+      opacity: 0;
+      transform: scale(0.9) translateZ(0);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1) translateZ(0);
+    }
+  }
+
+  /* Apply animations with performance in mind */
+  .animate-slide-up {
+    animation: slideInUp 0.3s ease-out;
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.2s ease-out;
+  }
+
+  .animate-scale-in {
+    animation: scaleIn 0.2s ease-out;
+  }
+}
+
+/* Responsive Design Compliance */
+@layer responsive-enhancement {
+
+  /* Progressive enhancement for larger screens */
+  .responsive-text {
+    @apply text-sm;
+  }
+
+  @media (min-width: 640px) {
+    .responsive-text {
+      @apply text-base;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .responsive-text {
+      @apply text-lg;
+    }
+  }
+
+  /* Responsive spacing */
+  .responsive-spacing {
+    @apply p-4;
+  }
+
+  @media (min-width: 640px) {
+    .responsive-spacing {
+      @apply p-6;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .responsive-spacing {
+      @apply p-8;
+    }
+  }
+}
+
+/* ============================================================
+   Dashboard Bento Grid — Phase 50-03
+   Three named areas: capture (hero), review (compact), analyze (compact)
+   ScheduleWidget stays inside CaptureSection (preserves Playwright test anchors)
+   ============================================================ */
+
+/* Mobile-first: single column stack */
+.dashboard-bento {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "capture"
+    "review"
+    "analyze";
+}
+
+/* Tablet (md = 768px): 2-column with capture spanning full width */
+@media (min-width: 768px) {
+  .dashboard-bento {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    grid-template-areas:
+      "capture capture"
+      "review  analyze";
+  }
+}
+
+/* Desktop (lg = 1024px): wider gaps */
+@media (min-width: 1024px) {
+  .dashboard-bento {
+    gap: 1.5rem;
+    grid-template-areas:
+      "capture capture"
+      "review  analyze";
+  }
+}
+
+/* Named area assignments — MUST be on direct children of .dashboard-bento */
+.bento-capture  { grid-area: capture; }
+.bento-review   { grid-area: review; }
+.bento-analyze  { grid-area: analyze; }
